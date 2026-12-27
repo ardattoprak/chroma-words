@@ -1,27 +1,145 @@
-<!doctype html>
-<html lang="tr">
+<!DOCTYPE html>
+<html lang="tr" data-an="sokak">
 <head>
 <meta charset="utf-8">
+<title>Chroma Words</title>
+<meta name="claude:search" content="Showcase site for Chroma Words, an iPhone app that teaches English vocabulary to Turkish speakers through a night-time story. The visitor scrolls through illustrated 3D paper-theatre rooms, lights windows to collect words and takes a short quiz on the roof. Also known as a landing page or promo site.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chroma Words · Destek</title>
-<meta name="description" content="Chroma Words: Türkçe konuşanlar için İngilizce kelime uygulaması. Yardım ve iletişim.">
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="icon.png">
+<meta name="description" content="5.000 İngilizce kelimeyi bir gece hikâyesinin içinde öğreten iPhone uygulaması. Pencerelere dokun, sonra kapıdan gir.">
+<meta name="theme-color" content="#170A26">
+<meta property="og:title" content="Chroma Words">
+<meta property="og:description" content="Gece yarısı kapı açılır. İngilizce kelimeleri bir hikâyenin içinde öğreten iPhone uygulaması.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ardattoprak.github.io/chroma-words/kapak.jpg">
+<link rel="icon" href="simge.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap">
+<link rel="stylesheet" href="stil.css">
+<link rel="preload" href="sahneler.json" as="fetch" crossorigin>
 </head>
 <body>
-<main>
-<header><img src="icon.png" alt="" width="60" height="60"><a href="./">Chroma Words</a></header>
-<h1>Her gün birkaç İngilizce kelime</h1>
-<p class="lead">Chroma Words, Türkçe konuşanlar için bir İngilizce kelime uygulaması. Kısa dersler, örnek cümleler, doğru zamanda gelen tekrarlar, ana ekran ve kilit ekranı widget'ları.</p>
-<section><h2>Yardım</h2>
-<p><strong>Widget'ı nasıl eklerim?</strong><br>Uygulamada Profil › Ayarlar › Widget'lar sayfasında adımlar var.</p>
-<p><strong>Aboneliğimi nasıl iptal ederim?</strong><br>iPhone'da Ayarlar › adın › Abonelikler'den. Uygulamayı ya da hesabını silmek aboneliği iptal etmez.</p>
-<p><strong>Satın aldım ama Premium görünmüyor.</strong><br>Uygulamada Ayarlar › Satın alımı geri yükle'ye dokun.</p>
-<p><strong>Hesabımı nasıl silerim?</strong><br>Uygulamada Ayarlar › Hesap › Hesabı sil. Hesabın ve sunucudaki ilerlemen kalıcı olarak silinir.</p></section>
-<section><h2>İletişim</h2>
-<p>Soru, hata ya da öneri için bize yaz: <a href="mailto:toprakappsupport@gmail.com?subject=Chroma%20Words">toprakappsupport@gmail.com</a></p>
-<p>Bir hata bildiriyorsan telefonunun modelini ve hangi ekranda olduğunu da eklersen daha kolay buluruz.</p></section>
-<footer>Geliştirici: Arda Toprak · <a href="privacy.html">Gizlilik politikası</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Kullanım koşulları (Apple)</a></footer>
+<canvas id="sahne" aria-hidden="true"></canvas>
+
+<header>
+  <a class="marka" href="#ust"><img src="simge.png" alt="" width="36" height="36">Chroma Words</a>
+  <time id="saat" aria-hidden="true">23.55</time>
+  <button id="ses" type="button" aria-pressed="false" aria-label="Ses efektleri" data-en-label="Sound effects">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><g class="acik" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 9q2.500 3 0 6M17.800 6.500q4.600 5.500 0 11"/></g><path class="kapali" d="M16 9.500l5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <button id="dil" type="button">EN</button>
+</header>
+
+<div id="pencereler" role="group" aria-label="Apartmanın pencereleri" data-en-label="Windows of the building"></div>
+<p id="liste" role="status" hidden></p>
+<div id="kart" role="status" hidden></div>
+
+<button id="buka" type="button" aria-label="Topladığın kelimeler" data-en-label="Words you collected">
+  <svg viewBox="0 0 218 152" aria-hidden="true">
+    <path d="M66 116C34 126 9 108 12 80 15 55 46 50 53 69 58 84 41 95 32 85" fill="none" stroke="var(--m)" stroke-width="17" stroke-linecap="round"/>
+    <path d="M94 120l-10 26h-15M150 116l12 28h14" fill="none" stroke="var(--k)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path fill="var(--m)" d="M56 124C38 112 42 82 62 66 80 52 104 48 126 55 128 40 136 22 150 12c4-2 7-1 9 2 5 8 11 12 20 17 20 11 33 29 34 47 1 15-9 24-24 27-15 3-24 6-32 13-24 19-78 22-101 6z"/>
+    <path fill="var(--l)" d="M72 127c-6-6-4-14 6-16 24-4 46 0 66-11 12-6 24-8 40-10 12-1 22-3 27-9 0 13-9 21-22 24-15 3-24 6-32 13-21 16-63 19-85 9z"/>
+    <path fill="var(--k)" d="M151 14c3 10 3 22-3 34-6 3-13 5-20 8 1-15 8-31 20-41z"/>
+    <g fill="var(--l)"><circle cx="82" cy="78" r="6.500"/><circle cx="103" cy="69" r="5"/><circle cx="101" cy="90" r="8"/><circle cx="123" cy="80" r="5.500"/><circle cx="66" cy="96" r="5"/><circle cx="166" cy="67" r="24"/></g>
+    <circle cx="166" cy="66" r="15.500" fill="#fff"/><circle class="goz" cx="166" cy="66" r="8" fill="#1B0B2B"/>
+    <path d="M211 86q-16 12-37 5" fill="none" stroke="#1B0B2B" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <span id="sayi">Kelime topla</span>
+</button>
+
+<main id="ust">
+<section data-sahne="0"><div class="panel">
+  <h1 data-en="The door opens at midnight.">Gece yarısı kapı açılır.</h1>
+  <p data-en="Chroma Words is an iPhone app that hides 5,000 English words inside a night-time story. Light the windows, then scroll and step in.">Chroma Words, 5.000 İngilizce kelimeyi bir gece hikâyesinin içine saklayan iPhone uygulaması. Pencereleri yak, sonra kaydırıp içeri gir.</p>
+</div></section>
+
+<section data-sahne="1"><div class="panel">
+  <h2 data-en="You meet a word when somebody says it to you.">Kelimeyle, biri sana onu söylediğinde tanışırsın.</h2>
+  <p data-en="Ada arrives at 20 Lamp Street at midnight. The woman at the door speaks only English. Tap the underlined words.">Ada gece yarısı Lamba Sokağı 20’ye gelir. Kapıyı açan kadın yalnız İngilizce konuşur. Altı çizili söze dokun.</p>
+  <blockquote><cite data-en="Old woman">Yaşlı kadın</cite><q lang="en">You are <button type="button" data-kelime="on time">on time</button>. Come in. Quickly.</q><button class="dinle" type="button" data-oku="You are on time. Come in. Quickly." data-en="Listen">Dinle</button></blockquote>
+  <p class="anlam" role="status" hidden></p>
+</div></section>
+
+<section data-sahne="2"><div class="panel">
+  <h2 data-en="It returns just before you forget it.">Tam unutacakken geri gelir.</h2>
+  <p data-en="Every time you know a word, its next visit moves further away. Miss it and it comes back tomorrow.">Bir kelimeyi her bildiğinde sonraki buluşma uzar. Bilemezsen yarın yine kapındadır.</p>
+  <ol id="gunler"><li><b>1</b><span data-en="day">gün</span></li><li><b>3</b><span data-en="days">gün</span></li><li><b>7</b><span data-en="days">gün</span></li><li><b>14</b><span data-en="days">gün</span></li><li><b>30</b><span data-en="days">gün</span></li></ol>
+</div></section>
+
+<section data-sahne="3"><div class="panel">
+  <h2 data-en="Tomorrow’s Newspaper">Yarının Gazetesi</h2>
+  <p data-en="Each level is a new season. In B1, Ada takes a night job at a paper that prints tomorrow’s news today.">Her seviye yeni bir sezon. B1’de Ada, yarının haberini bugünden basan bir gazetede gece işine girer.</p>
+  <blockquote><cite data-en="Vera Kant, night editor">Vera Kant, gece editörü</cite><q lang="en">The <button type="button" data-kelime="deadline">deadline</button> is one o’clock. Not one minute after.</q><button class="dinle" type="button" data-oku="The deadline is one o'clock. Not one minute after." data-en="Listen">Dinle</button></blockquote>
+  <p class="anlam" role="status" hidden></p>
+</div></section>
+
+<section data-sahne="4"><div class="panel">
+  <h2 data-en="The Silent Island">Sessiz Ada</h2>
+  <p data-en="B2 crosses the fog to an island where everyone tells every story in exactly the same words.">B2, sisin öbür yanındaki adada geçer. Orada herkes her şeyi birebir aynı kelimelerle anlatır.</p>
+  <blockquote><cite>Ada</cite><q lang="en"><button type="button" data-kelime="apparently">Apparently</button>, everyone here learned the same sentence, Buka.</q><button class="dinle" type="button" data-oku="Apparently, everyone here learned the same sentence, Buka." data-en="Listen">Dinle</button></blockquote>
+  <p class="anlam" role="status" hidden></p>
+</div></section>
+
+<section data-sahne="5"><div class="panel">
+  <h2 data-en="The Archive">Arşiv</h2>
+  <p data-en="C1 goes down to the sealed basement of the university, where they keep everything that “never happened”.">C1, üniversitenin mühürlü bodrumuna iner. “Olmamış” sayılan her şeyin kaydı orada durur.</p>
+  <blockquote><cite data-en="Dr. Wren, archivist">Doktor Wren, arşivci</cite><q lang="en">The rules are <button type="button" data-kelime="explicit">explicit</button>: you may read, you may not copy, and nothing leaves this room.</q><button class="dinle" type="button" data-oku="The rules are explicit: you may read, you may not copy, and nothing leaves this room." data-en="Listen">Dinle</button></blockquote>
+  <p class="anlam" role="status" hidden></p>
+</div></section>
+
+<section data-sahne="6"><div class="panel">
+  <h2 data-en="What stayed with you?">Aklında ne kaldı?</h2>
+  <p data-en="Four minutes until the door closes. These are words you met on the way up.">Kapının kapanmasına dört dakika var. Bunlar yukarı çıkarken karşına çıkan kelimeler.</p>
+  <div id="sinav"></div>
+  <p id="sonuc" role="status"></p>
+</div></section>
+
+<section data-sahne="7" class="liman"><div class="panel">
+  <h2 data-en="In the morning, it is all in your pocket.">Sabah olunca hepsi cebinde.</h2>
+  <div id="ekranlar">
+    <figure><img loading="lazy" src="ekran/ana.webp" width="600" height="1298" alt=""><figcaption data-en="Today’s scene waits on the home screen">Günün sahnesi ana ekranda bekler</figcaption></figure>
+    <figure><img loading="lazy" src="ekran/replik.webp" width="600" height="1298" alt=""><figcaption data-en="New words come inside a conversation">Yeni kelime konuşmanın içinde gelir</figcaption></figure>
+    <figure><img loading="lazy" src="ekran/mesaj.webp" width="600" height="1298" alt=""><figcaption data-en="A grandmother who died three weeks ago sends a text">Üç hafta önce ölen anneanne mesaj atar</figcaption></figure>
+    <figure><img loading="lazy" src="ekran/sifre.webp" width="600" height="1298" alt=""><figcaption data-en="The door code is hidden in what you heard">Kapının şifresi, duyduklarında saklıdır</figcaption></figure>
+    <figure><img loading="lazy" src="ekran/kart.webp" width="600" height="1298" alt=""><figcaption data-en="Beginners start with simple cards">Yeni başlayanlar sade kartlarla ilerler</figcaption></figure>
+    <figure><img loading="lazy" src="ekran/pratik.webp" width="600" height="1298" alt=""><figcaption data-en="Match, listen, write: practice without limits">Eşleştir, dinle, yaz: pratikte sınır yok</figcaption></figure>
+    <figure><img loading="lazy" src="ekran/kelimeler.webp" width="600" height="1298" alt=""><figcaption data-en="Five dots show how well you know each word">Beş nokta, kelimeyi ne kadar bildiğini gösterir</figcaption></figure>
+    <figure><img loading="lazy" src="ekran/seri.webp" width="600" height="1298" alt=""><figcaption data-en="Miss a day and the freeze keeps your streak">Bir gün kaçırırsan dondurucu serini korur</figcaption></figure>
+  </div>
+</div></section>
+
+<section data-sahne="8"><div class="panel">
+  <h2 data-en="Backstage">Kulis</h2>
+  <p data-en="None of these scenes is an image file. The app draws every room in Swift code. Here the same shapes are cut into triangles and staged in 3D with hand-written WebGL, with no library. Pull the scene apart.">Arkadaki sahnelerin hiçbiri resim dosyası değil. Uygulama her odayı Swift koduyla çizer. Burada aynı şekiller üçgenlere bölünüp elle yazılmış WebGL ile 3 boyutlu kuruluyor, kütüphane yok. Sahneyi parçalarına ayır.</p>
+  <label for="dagit"><span data-en="Whole">Bütün</span><input id="dagit" type="range" min="0" max="100" value="0" aria-label="Sahneyi parçalara ayır" data-en-label="Pull the scene apart"><span data-en="In pieces">Parça parça</span></label>
+</div></section>
+
+<section id="son">
+  <div class="ic">
+    <div class="tepe"><h2 data-en="Built for one phone, piece by piece.">Tek bir telefon için, parça parça.</h2>
+    <button id="koca" type="button" aria-label="Buka, renk değiştir" data-en-label="Buka, change colour"></button></div>
+    <dl>
+      <div><dt data-en="5,000">5.000</dt><dd data-en="words with Turkish meanings and an example sentence, A1 to C1">A1’den C1’e Türkçe anlamı ve örnek cümlesi olan kelime</dd></div>
+      <div><dt>47</dt><dd data-en="places drawn in code">kodla çizilmiş mekân</dd></div>
+      <div><dt>23</dt><dd data-en="characters, one of them a chameleon">karakter, biri bukalemun</dd></div>
+      <div><dt>29</dt><dd data-en="sound effects, all synthesised for the app">uygulama için üretilmiş ses efekti</dd></div>
+      <div><dt>676</dt><dd data-en="automated tests">otomatik test</dd></div>
+    </dl>
+    <div class="iki">
+      <p data-en="<b>The app.</b> SwiftUI, with widgets for the Home and Lock Screen. Lessons work offline and need no account.">
+        <b>Uygulama.</b> SwiftUI ile yazıldı; ana ekran ve kilit ekranı widget’ları var. Dersler internetsiz çalışır, hesap istemez.</p>
+      <p data-en="<b>The story.</b> 84 episodes are planned across four seasons. 17 are written; the rest are on the way.">
+        <b>Hikâye.</b> Dört sezonda 84 bölüm planlandı. 17’si yazıldı, gerisi yolda.</p>
+      <p data-en="<b>Where it is now.</b> In testing on TestFlight. It is not on the App Store yet.">
+        <b>Şu an.</b> TestFlight’ta deneniyor. App Store’a henüz çıkmadı.</p>
+    </div>
+    <footer>
+      <p data-en="Design and development: <b>Arda Toprak</b>">Tasarım ve geliştirme: <b>Arda Toprak</b></p>
+      <nav><a href="#ust" data-en="Back to the street">Sokağa dön</a><a href="destek.html" data-en="Support">Destek</a><a href="privacy.html" data-en="Privacy">Gizlilik</a></nav>
+    </footer>
+  </div>
+</section>
 </main>
+<script src="gece.js"></script>
 </body>
 </html>
