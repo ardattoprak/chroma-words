@@ -12,6 +12,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 header { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 14px var(--kenar); }
 .marka { display: flex; align-items: center; gap: 10px; margin-right: auto; color: inherit; font-weight: 800; text-decoration: none; letter-spacing: -.01em; }
 .marka img { border-radius: 9px; }
+.yardim { color: inherit; font-weight: 700; font-size: 15px; line-height: 44px; text-underline-offset: 4px; }
 #saat { font: 700 22px/44px var(--kitap); font-variant-numeric: tabular-nums; color: var(--isik); padding-inline: 6px; }
 header button { width: 44px; height: 44px; border-radius: 22px; background: #1B0B2BB8; font-weight: 800; font-size: 14px; display: grid; place-items: center; transition: background .2s; }
 header button:hover { background: var(--erik); }
